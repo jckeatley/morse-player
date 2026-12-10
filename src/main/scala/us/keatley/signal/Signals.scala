@@ -18,7 +18,7 @@ import scala.math.*
 
 type Time = Double
 
-type TimeFunction = (Time => Double)
+type TimeFunction = Time => Double
 
 /**
   * A trait representing a source of data.
@@ -29,15 +29,17 @@ trait Source[T]:
     *
     * @return The next sample
     */
-  def output: LazyList[T]
+  def apply(): Series[T]
+
+type Series[T] = LazyList[T]
 
 /**
   * An interface for any object that generates a stream of constant values.
   *
   * @param level The constant value to generate
   */
-class Constant[T](level: T) extends Source[T]:
-  override def output: LazyList[T] = level #:: output
+class Constant(level: Double) extends Source[Double]:
+  override def apply(): Series[Double] = level #:: apply()
 
 /**
   * A time base generator, generating time in seconds.
@@ -45,15 +47,15 @@ class Constant[T](level: T) extends Source[T]:
   * @param rate The rate at which the timebase advances, in ticks/second.
   */
 class TimeBase(rate: Double) extends Source[Time]:
-  override def output: LazyList[Time] = currentTick(0L).map(_ / rate)
+  override def apply(): Series[Time] = currentTick(0L).map(_ / rate)
 
-  private def currentTick(tick: Long): LazyList[Long] = tick #:: currentTick(tick + 1L)
+  private def currentTick(tick: Long): Series[Long] = tick #:: currentTick(tick + 1L)
 
-class TimeSeries(function: TimeFunction) extends (TimeBase => LazyList[Time]):
-  def apply(timeBase: TimeBase): LazyList[Time] = timeBase.output.map(function)
+class TimeSeries(function: TimeFunction) extends (TimeBase => Series[Double]):
+  def apply(timeBase: TimeBase): Series[Double] = timeBase().map(function)
 
-class Mapper[T, U](op: T => U) extends (LazyList[T] => LazyList[U]):
-  override def apply(input: LazyList[T]): LazyList[U] = input map { v => op(v) }
+class Mapper[T, U](op: T => U) extends (Series[T] => Series[U]):
+  override def apply(input: Series[T]): Series[U] = input map { v => op(v) }
 
 /**
   * A function that takes two streams and combines them, using an operator specified
@@ -62,8 +64,8 @@ class Mapper[T, U](op: T => U) extends (LazyList[T] => LazyList[U]):
   * @param op The operator that operates on two values, producing a single value
   * @tparam T The type of the incoming and output stream
   */
-class Combiner[T](op: (T, T) => T) extends ((LazyList[T], LazyList[T]) => LazyList[T]):
-  override def apply(input1: LazyList[T], input2: LazyList[T]): LazyList[T] = input1.zip(input2) map { (v1, v2) =>
+class Combiner[T](op: (T, T) => T) extends ((Series[T], Series[T]) => Series[T]):
+  override def apply(input1: Series[T], input2: Series[T]): Series[T] = input1.zip(input2) map { (v1, v2) =>
     op(v1, v2)
   }
 
@@ -101,10 +103,10 @@ class SquareWaveFunction(frequency: Double) extends TimeFunction:
   * @param timeBase The timebase to use for timing
   * @param duration the length of time to pass the incoming stream
   */
-class DurationGate(timeBase: TimeBase, duration: Double) extends (LazyList[Double] => LazyList[Double]):
-  override def apply(input: LazyList[Double]): LazyList[Double] = gatedStream(input.zip(timeBase.output))
+class DurationGate(timeBase: TimeBase, duration: Double) extends (Series[Double] => Series[Double]):
+  override def apply(input: Series[Double]): Series[Double] = gatedStream(input.zip(timeBase()))
 
-  private def gatedStream(inputAndTime: LazyList[(Double, Double)]): LazyList[Double] =
+  private def gatedStream(inputAndTime: Series[(Double, Double)]): Series[Double] =
     inputAndTime match
       case (value, time) #:: rest =>
         if (time <= duration) {
@@ -123,7 +125,8 @@ class DurationGate(timeBase: TimeBase, duration: Double) extends (LazyList[Doubl
   * @param decayTime   The length of time it takes for the amplitude to decrease from 1 to 0
   * @param startTime   The start time of the pulse.
   */
-class PulseFunction(val pulseLength: Time, val attackTime: Time, val decayTime: Time, val startTime: Time = 0.0D) extends TimeFunction:
+class PulseFunction(val pulseLength: Time, val attackTime: Time, val decayTime: Time, val startTime: Time = 0.0D)
+  extends TimeFunction:
   override def apply(time: Time): Double =
     val lTime = time - startTime
     if (lTime >= 0.0 && lTime < attackTime)
@@ -141,14 +144,8 @@ class PulseFunction(val pulseLength: Time, val attackTime: Time, val decayTime: 
     time >= startTime && time < startTime + pulseLength
 
 class PulseTrain(attackTime: Double, decayTime: Double):
-  def apply(toneStartEnd: LazyList[(Boolean, Double, Double)], timeBase: TimeBase): LazyList[Double] =
-    toneStartEnd match
-      case (tone, start, end) #:: toneStartEndRest =>
-        pulseTrain(timeBase.output, tone, start, end, toneStartEndRest)
-      case LazyList() => LazyList()
-
-  private def pulseTrain(timeStream: LazyList[Time], tone: Boolean, startTime: Time, endTime: Time,
-      toneStartEnd: LazyList[(Boolean, Double, Double)]): LazyList[Double] =
+  private def pulseTrain(timeStream: Series[Time], tone: Boolean, startTime: Time, endTime: Time,
+      toneStartEnd: Series[(Boolean, Double, Double)]): Series[Double] =
     timeStream match
       case time #:: timeStreamRest =>
         val pulseTime = time - startTime
@@ -170,6 +167,12 @@ class PulseTrain(attackTime: Double, decayTime: Double):
               pulseTrain(timeStreamRest, nextTone, nextStart, nextEnd, toneStartEndRest)
             case LazyList() => LazyList()
 
+  def apply(toneStartEnd: Series[(Boolean, Time, Time)], timeBase: TimeBase): Series[Double] =
+    toneStartEnd match
+      case (tone, start, end) #:: toneStartEndRest =>
+        pulseTrain(timeBase(), tone, start, end, toneStartEndRest)
+      case LazyList() => LazyList()
+
 /**
   * A quantizer, which forces the input double stream into a discrete set of values.
   *
@@ -188,33 +191,27 @@ class Quantizer(minInput: Double, maxInput: Double, outRange: Range) extends (Do
       out
     }
 
-/**
- * A pulse function, with pulse length, attack time, and decay time.  Attack and decay are linear changes
- * from 0 to 1 and back again.  Amplitude is 1.0.
- *
- * @param pulseLength The total length of the pulse, including attack and decay
- * @param attackTime  The length of time it takes for the amplitude to increase from 0 to 1
- * @param decayTime   The length of time it takes for the amplitude to decrease from 1 to 0
- * @param startTime   The start time of the pulse.
- */
-class PulseFunction2(val pulseLength: Time, val attackTime: Time, val decayTime: Time, val startTime: Time = 0.0D)
-  extends TimeFunction:
-  private val dRamp = attackTime/4.0
+object Signals:
+  def timeBase(rate: Double): TimeBase = new TimeBase(rate)
 
-  override def apply(time: Time): Double =
-    val lTime = time - startTime
-    if (lTime >= 0.0 && lTime < attackTime)
-      lTime / attackTime
-    else if (lTime >= attackTime && lTime < (pulseLength - decayTime))
-      1.0
-    else if (lTime >= (pulseLength - decayTime) && lTime < pulseLength)
-      (pulseLength - lTime) / decayTime
-    else
-      0.0
+  /* Time Functions */
+  
+  def constant(amplitude: Double): Series[Double] = Constant(amplitude)()
 
-  def isFuture(time: Time): Boolean = time < startTime
+  def sine(frequency: Double, timeBase: TimeBase): Series[Double] =
+    TimeSeries(SineFunction(frequency))(timeBase)
 
-  def isInRange(time: Time): Boolean =
-    time >= startTime && time < startTime + pulseLength
+  def squareWave(frequency: Double, timeBase: TimeBase): Series[Double] =
+    TimeSeries(SquareWaveFunction(frequency))(timeBase)
+  
+  def pulseTrain(attackTime: Double, decayTime: Double, toneStartEnd: Series[(Boolean, Time, Time)],
+                 timeBase: TimeBase): Series[Double] =
+    PulseTrain(attackTime, decayTime)(toneStartEnd, timeBase)
 
-// vi:set ts=4 sw=4 noet:
+  def multiplier(series1: Series[Double], series2: Series[Double]): Series[Double] =
+    Multiplier(series1, series2)
+
+  def quantizerMapper(inputMin: Double, inputMax: Double, outputRange: Range): Mapper[Double, Int] =
+    Mapper(Quantizer(inputMin, inputMax, outputRange))
+
+// vi:set ts=4 sw=4 et:

@@ -99,14 +99,11 @@ class ClipFactory(amplitude: Double, frequency: Double, charRate: Double, rate: 
     '8' -> List(DAH, SP, DAH, SP, DAH, SP, DIT, SP, DIT, FSP, FSP, FSP),                    // _ _ _ . .
     '9' -> List(DAH, SP, DAH, SP, DAH, SP, DAH, SP, DIT, FSP, FSP, FSP)                     // _ _ _ _ .
   )
-  private val sineFunc: SineFunction = SineFunction(frequency)
-  private val sineSeries: TimeSeries = TimeSeries(sineFunc)
-  private val quantizer: Quantizer = Quantizer(-1.0D, 1.0D, -32767 to 32767)
-  private val quantizerMapper: Mapper[Double, Int] = Mapper(quantizer)
+  private val timeBase: TimeBase = Signals.timeBase(sampleRate)
+  private val sineSeries: Series[Double] = Signals.sine(frequency, timeBase)
+  private val quantizerMapper: Mapper[Double, Int] = Signals.quantizerMapper(-1.0D, 1.0D, -32768 to 32767)
   private val format: AudioFormat = AudioFormat(AudioFormat.Encoding.PCM_SIGNED, sampleRate.toFloat, 16, 1, 2,
     sampleRate.toFloat, true)
-  private val timeBase: TimeBase = TimeBase(sampleRate)
-  private val pulseTrain: PulseTrain = PulseTrain(attackTime, decayTime)
 
   def createClip(s: String): Clip =
     val elements: List[Element] = s.map(_.toUpper).flatMap(morseMap.get).flatten.toList
@@ -137,10 +134,10 @@ class ClipFactory(amplitude: Double, frequency: Double, charRate: Double, rate: 
    * @param elems The list of morse elements to generate a signal for.
    * @return The series of signal values.
    */
-  private def createMorseStream(elems: List[Element]): LazyList[Int] =
-    val ampStream: Constant[Double] = new Constant[Double](amplitude)
-    val analogStream: LazyList[Double] = Multiplier(sineSeries(timeBase),
-      Multiplier(pulseTrain(elemsToTiming(elems), timeBase), ampStream.output))
+  private def createMorseStream(elems: List[Element]): Series[Int] =
+    val ampStream: Series[Double] = Signals.constant(amplitude)
+    val analogStream: Series[Double] = Signals.multiplier(sineSeries, Signals.multiplier(
+      Signals.pulseTrain(attackTime, decayTime, elemsToTiming(elems), timeBase), ampStream))
     quantizerMapper(analogStream)
 
   /**
@@ -151,7 +148,7 @@ class ClipFactory(amplitude: Double, frequency: Double, charRate: Double, rate: 
    * @param start The start time of the stream.
    * @return The list of 3-tuples representing the pulse train.
    */
-  private def elemsToTiming(elems: List[Element], start: Double = 0.0): LazyList[(Boolean, Double, Double)] =
+  private def elemsToTiming(elems: List[Element], start: Double = 0.0): LazyList[(Boolean, Time, Time)] =
     elems match
       case DIT :: rest =>
         (true, start, start + ditLength) #:: elemsToTiming(rest, start + ditLength)
@@ -164,8 +161,5 @@ class ClipFactory(amplitude: Double, frequency: Double, charRate: Double, rate: 
       case _ =>
         LazyList()
     end match
-
-  def printSamples[T](stream: LazyList[T], count: Int): Unit =
-    stream.take(count).foreach(println)
 
 end ClipFactory
