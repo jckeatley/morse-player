@@ -88,7 +88,7 @@ class SineFunction(frequency: Double) extends TimeFunction:
   override def apply(input: Time): Double = sin(2.0D * Pi * frequency * input)
 
 /**
-  * A square wave generator.
+  * A square wave generator. Generates square waves with minimum value 0.0 and maximum value 1.0.
   *
   * @param frequency The frequency of the square waves (Hz).
   */
@@ -178,15 +178,18 @@ class PulseTrain(attackTime: Double, decayTime: Double):
   *
   * @param minInput The minimum value accepted.
   * @param maxInput The maximum value accepted.
-  * @param outRange The output range, i.e. 0 to 65535
+  * @param minOutput The minimum output value.
+  * @param maxOutput The maximum output value.
   */
-class Quantizer(minInput: Double, maxInput: Double, outRange: Range) extends (Double => Int):
+class Quantizer(minInput: Double, maxInput: Double, minOutput: Int, maxOutput: Int) extends (Double => Int):
+  assert(minOutput < maxOutput, "'minOutput' must be less than 'maxOutput'.")
+
   override def apply(input: Double): Int =
-    val out = ((input - minInput) * outRange.length / (maxInput - minInput)).toInt + outRange.start
-    if (out < outRange.start) {
-      outRange.start
-    } else if (out > outRange.end) {
-      outRange.end
+    val out = ((input - minInput) * (maxOutput - minOutput) / (maxInput - minInput)).toInt + minOutput
+    if (out < minOutput) {
+      minOutput
+    } else if (out > maxOutput) {
+      maxOutput
     } else {
       out
     }
@@ -208,10 +211,15 @@ object Signals:
                  timeBase: TimeBase): Series[Double] =
     PulseTrain(attackTime, decayTime)(toneStartEnd, timeBase)
 
+  def adder(series1: Series[Double], series2: Series[Double]): Series[Double] = Adder(series1, series2)
+
   def multiplier(series1: Series[Double], series2: Series[Double]): Series[Double] =
     Multiplier(series1, series2)
 
-  def quantizerMapper(inputMin: Double, inputMax: Double, outputRange: Range): Mapper[Double, Int] =
-    Mapper(Quantizer(inputMin, inputMax, outputRange))
+  def quantizer(inputMin: Double, inputMax: Double, minOutput: Int, maxOutput: Int): Quantizer =
+    Quantizer(inputMin, inputMax, minOutput, maxOutput)
+
+  def quantizerMapper(inputMin: Double, inputMax: Double, minOutput: Int, maxOutput: Int): Mapper[Double, Int] =
+    Mapper(quantizer(inputMin, inputMax, minOutput, maxOutput))
 
 // vi:set ts=4 sw=4 et:

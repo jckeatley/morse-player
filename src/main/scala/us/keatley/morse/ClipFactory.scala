@@ -101,7 +101,7 @@ class ClipFactory(amplitude: Double, frequency: Double, charRate: Double, rate: 
   )
   private val timeBase: TimeBase = Signals.timeBase(sampleRate)
   private val sineSeries: Series[Double] = Signals.sine(frequency, timeBase)
-  private val quantizerMapper: Mapper[Double, Int] = Signals.quantizerMapper(-1.0D, 1.0D, -32768 to 32767)
+  private val quantizerMapper: Mapper[Double, Int] = Signals.quantizerMapper(-1.0D, 1.0D, -32768, 32767)
   private val format: AudioFormat = AudioFormat(AudioFormat.Encoding.PCM_SIGNED, sampleRate.toFloat, 16, 1, 2,
     sampleRate.toFloat, true)
 
