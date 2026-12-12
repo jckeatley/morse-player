@@ -97,7 +97,41 @@ class ClipFactory(amplitude: Double, frequency: Double, charRate: Double, rate: 
     '6' -> List(DAH, SP, DIT, SP, DIT, SP, DIT, SP, DIT, FSP, FSP, FSP),                    // _ . . . .
     '7' -> List(DAH, SP, DAH, SP, DIT, SP, DIT, SP, DIT, FSP, FSP, FSP),                    // _ _ . . .
     '8' -> List(DAH, SP, DAH, SP, DAH, SP, DIT, SP, DIT, FSP, FSP, FSP),                    // _ _ _ . .
-    '9' -> List(DAH, SP, DAH, SP, DAH, SP, DAH, SP, DIT, FSP, FSP, FSP)                     // _ _ _ _ .
+    '9' -> List(DAH, SP, DAH, SP, DAH, SP, DAH, SP, DIT, FSP, FSP, FSP),                    // _ _ _ _ .
+    // Cyrillic (Russian)
+    'А' -> List(DIT, SP, DAH, FSP, FSP, FSP),                                               // . _
+    'Б' -> List(DAH, SP, DIT, SP, DIT, SP, DIT, FSP, FSP, FSP),                             // _ . . .
+    'В' -> List(DIT, SP, DAH, SP, DAH, FSP, FSP, FSP),                                      // . _ _
+    'Г' -> List(DAH, SP, DAH, SP, DIT, FSP, FSP, FSP),                                      // _ _ .
+    'Д' -> List(DAH, SP, DIT, SP, DIT, FSP, FSP, FSP),                                      // _ . .
+    'Е' -> List(DIT, FSP, FSP, FSP),                                                        // .
+    'Ё' -> List(DIT, FSP, FSP, FSP),                                                        // .
+    'Ж' -> List(DIT, SP, DIT, SP, DIT, SP, DAH, FSP, FSP, FSP),                             // . . . _
+    'З' -> List(DAH, SP, DAH, SP, DIT, SP, DIT, FSP, FSP, FSP),                             // _ _ . .
+    'И' -> List(DIT, SP, DIT, FSP, FSP, FSP),                                               // . .
+    'Й' -> List(DIT, SP, DAH, SP, DAH, SP, DAH, FSP, FSP, FSP),                             // . _ _ _
+    'К' -> List(DAH, SP, DIT, SP, DAH, FSP, FSP, FSP),                                      // _ . _
+    'Л' -> List(DIT, SP, DAH, SP, DIT, SP, DIT, FSP, FSP, FSP),                             // . _ . .
+    'М' -> List(DAH, SP, DAH, FSP, FSP, FSP),                                               // _ _
+    'Н' -> List(DAH, SP, DIT, FSP, FSP, FSP),                                               // _ .
+    'О' -> List(DAH, SP, DAH, SP, DAH, FSP, FSP, FSP),                                      // _ _ _
+    'П' -> List(DIT, SP, DAH, SP, DAH, SP, DIT, FSP, FSP, FSP),                             // . _ _ .
+    'Р' -> List(DIT, SP, DAH, SP, DIT, FSP, FSP, FSP),                                      // . _ .
+    'С' -> List(DIT, SP, DIT, SP, DIT, FSP, FSP, FSP),                                      // . . .
+    'Т' -> List(DAH, FSP, FSP, FSP),                                                        // _
+    'У' -> List(DIT, SP, DIT, SP, DAH, FSP, FSP, FSP),                                      // . . _
+    'Ф' -> List(DIT, SP, DIT, SP, DAH, SP, DIT, FSP, FSP, FSP),                             // . . _ .
+    'Х' -> List(DIT, SP, DIT, SP, DIT, SP, DIT, FSP, FSP, FSP),                             // . . . .
+    'Ц' -> List(DAH, SP, DIT, SP, DAH, SP, DIT, FSP, FSP, FSP),                             // _ . _ .
+    'Ч' -> List(DAH, SP, DAH, SP, DAH, SP, DIT, FSP, FSP, FSP),                             // _ _ _ .
+    'Ш' -> List(DAH, SP, DAH, SP, DAH, SP, DAH, FSP, FSP, FSP),                             // _ _ _ _
+    'Щ' -> List(DAH, SP, DAH, SP, DIT, SP, DAH, FSP, FSP, FSP),                             // _ _ . _
+    'Ъ' -> List(DAH, SP, DAH, SP, DIT, SP, DAH, SP, DAH, FSP, FSP, FSP),                    // _ _ . _ _
+    'Ы' -> List(DAH, SP, DIT, SP, DAH, SP, DAH, FSP, FSP, FSP),                             // _ . _ _
+    'Ь' -> List(DAH, SP, DIT, SP, DIT, SP, DAH, FSP, FSP, FSP),                             // _ . . _
+    'Э' -> List(DIT, SP, DIT, SP, DAH, SP, DIT, SP, DIT, FSP, FSP, FSP),                    // . . _ . .
+    'Ю' -> List(DIT, SP, DIT, SP, DAH, SP, DAH, FSP, FSP, FSP),                             // . . _ _
+    'Я' -> List(DIT, SP, DAH, SP, DIT, SP, DAH, FSP, FSP, FSP)                              // . _ . _
   )
   private val timeBase: TimeBase = Signals.timeBase(sampleRate)
   private val sineSeries: Series[Double] = Signals.sine(frequency, timeBase)
