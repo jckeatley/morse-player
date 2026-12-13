@@ -20,6 +20,7 @@ import java.text.DecimalFormat
 
 import jline.console.ConsoleReader
 import us.keatley.utility.StringCompareUtility
+import us.keatley.messages.Messages
 
 abstract class Quiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, wordList: Seq[String]):
   def runQuiz(): Unit =
@@ -51,13 +52,13 @@ class StandardQuiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, wordL
 
   override def scoreWord(word: String, guessedWord: String): Unit =
     if (guessedWord.compareToIgnoreCase(word) == 0)
-      consoleReader.getOutput.write(s"${Console.GREEN}Correct!${Console.RESET}")
+      consoleReader.getOutput.write(s"${Console.GREEN}${Messages.correct()}${Console.RESET}")
       score += 1
     else
-      consoleReader.getOutput.write(s"${Console.RED}Wrong!${Console.RESET} -- $word")
+      consoleReader.getOutput.write(s"${Console.RED}${Messages.wrong(word)}${Console.RESET}")
 
   override def printScore(): Unit =
-    println(s"Score: $score/${wordList.length}")
+    println(Messages.score(score, wordList.length))
 
 class FuzzyQuiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, wordList: Seq[String])
   extends Quiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, wordList: Seq[String]):
@@ -67,12 +68,12 @@ class FuzzyQuiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, wordList
   override def scoreWord(word: String, guessedWord: String): Unit =
     val diff = StringCompareUtility.stringCompareFuzzy(word, guessedWord)
     if (diff == 1.0)
-      consoleReader.getOutput.write(s"${Console.GREEN}Correct!${Console.RESET}")
+      consoleReader.getOutput.write(s"${Console.GREEN}${Messages.correct()}${Console.RESET}")
     else if (diff >= 0.75 && diff < 1.0)
-      consoleReader.getOutput.write(s"${Console.YELLOW}Close... ($diff)${Console.RESET} -- $word")
+      consoleReader.getOutput.write(s"${Console.YELLOW}${Messages.fuzzyClose(diff)}${Console.RESET} -- $word")
     else
-      consoleReader.getOutput.write(s"${Console.RED}Wrong... ($diff)${Console.RESET} -- $word")
+      consoleReader.getOutput.write(s"${Console.RED}${Messages.fuzzyWrong(diff)}${Console.RESET} -- $word")
     fuzzyScore += diff
 
   override def printScore(): Unit =
-    println(s"Score: ${decFmt.format(fuzzyScore)}/${wordList.length}")
+    println(Messages.fuzzyScore(fuzzyScore, wordList.length))

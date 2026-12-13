@@ -25,6 +25,8 @@ import javax.sound.sampled.*
 
 import jline.console.ConsoleReader
 
+import us.keatley.messages.Messages
+
 /**
   * @author jkeatley
   */
@@ -61,7 +63,7 @@ object MorsePlayer:
 
     if (showVersion)
       val pkg = getClass.getClassLoader.getDefinedPackage("us.keatley.morse")
-      println(s"morse-player v.${pkg.getImplementationVersion}")
+      println(Messages.version(pkg.getImplementationVersion))
     else
       if (file.nonEmpty)
         val src = file.map(f => if (f == "-") Source.stdin else Source.fromFile(f)).get
@@ -94,7 +96,7 @@ object MorsePlayer:
 
         if (quiz)
           if (verboseFlag)
-            println(s"Word rate: $rate wpm, Character rate: $charRate wpm")
+            println(Messages.quizInfo(rate, charRate))
 
           val quiz =
             if (fuzzy)
