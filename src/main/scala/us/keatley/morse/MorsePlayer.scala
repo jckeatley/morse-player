@@ -163,32 +163,7 @@ object MorsePlayer:
     end match
 
   private def usage(): Nothing =
-    println(
-      """morse-player - Morse code player and quiz generator
-        |Usage:
-        |   morse-player [options]
-        |Where [options] include:
-        |   -m | --minlength <minLength> - The minimum length of words.
-        |   -M | --maxlength <maxLength> - The maximum length of words.
-        |   -t | --tone <tone>           - The frequency of the tone, in hertz [800].
-        |   -C | --charrate <wpm>        - The rate of each morse character, in words/minute [18].
-        |   -r | --rate <wpm>            - The rate, in words/minute [13].
-        |   -c | --count <count>         - The number of words to quiz.
-        |   -R | --random                - Use randomly-generated words [default: dictionary].
-        |   -l | --letters               - Use letters [true].
-        |   -D | --digits                - Include digits in the random words [false].
-        |   -p | --punctuation           - Include punctuation in the random words [false].
-        |   -q | --quiz                  - Present a quiz.
-        |   -d | --dictionary <dictfile> - The list of words to load [default: built-in dictionary].
-        |   -f | --file <file>           - Input file, '-' for stdin.
-        |   -s | --samplerate <srate>    - Sample rate [44100.0]
-        |   --fuzzy                      - Use fuzzy comparison of answers.
-        |   --mixer <mixer-name>         - The name of the mixer to use.
-        |   --attacktime <atime>         - Attack time (seconds) [0.002]
-        |   --decaytime <dtime>          - Decay time (seconds) [0.002]
-        |   --verbose                    - Show more details.
-        |   --version                    - Display the app version.
-        |   --help                       - This help text.""".stripMargin)
+    println(Messages.usageText(800, 18, 13, true, false, false, 44100.0, 0.002, 0.002))
     sys.exit(1)
 
 /**

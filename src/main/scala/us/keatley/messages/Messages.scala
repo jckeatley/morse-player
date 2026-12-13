@@ -15,28 +15,36 @@
 package us.keatley.messages
 
 import java.text.MessageFormat
+import java.util.{Locale, ResourceBundle}
 
 object Messages:
+  val bundle: ResourceBundle = ResourceBundle.getBundle("us.keatley.messages.Messages", Locale.getDefault)
+  
   def version(pkgVersion: String): String =
-    MessageFormat.format("morse-player v.{0}", pkgVersion)
+    MessageFormat.format(bundle.getString("version"), pkgVersion)
 
   def quizInfo(rate: Double, charRate: Double): String =
-    MessageFormat.format("Word rate: {0} wpm, Character rate: {1} wpm", rate, charRate)
+    MessageFormat.format(bundle.getString("word.rate.char.rate"), rate, charRate)
 
   def correct(): String =
-    MessageFormat.format("Correct!")
+    MessageFormat.format(bundle.getString("correct"))
 
   def wrong(word: String): String =
-    MessageFormat.format("Wrong! -- {0}", word)
+    MessageFormat.format(bundle.getString("wrong"), word)
 
   def score(score: Int, total: Int): String =
-    MessageFormat.format("Score: {0}/{1}", score, total)
+    MessageFormat.format(bundle.getString("score"), score, total)
 
   def fuzzyClose(diff: Double): String =
-    MessageFormat.format("Close... ({0})", diff)
+    MessageFormat.format(bundle.getString("fuzzy.close"), diff)
 
   def fuzzyWrong(diff: Double): String =
-    MessageFormat.format("Wrong... ({0})", diff)
+    MessageFormat.format(bundle.getString("fuzzy.wrong"), diff)
 
   def fuzzyScore(score: Double, total: Int): String =
-    MessageFormat.format("Score: {0}/{1}", score, total)
+    MessageFormat.format(bundle.getString("fuzzy.score"), score, total)
+    
+  def usageText(toneFreq: Int, charRate: Int, rate: Int, useLetters: Boolean, useDigits: Boolean, usePunct: Boolean,
+                sampleRate: Double, attackTime: Double, decayTime: Double): String =
+    MessageFormat.format(bundle.getString("usageText"), toneFreq, charRate, rate, useLetters, useDigits, usePunct,
+      sampleRate, attackTime, decayTime)
