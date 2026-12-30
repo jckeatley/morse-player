@@ -25,6 +25,8 @@ class DictWordGenerator(source: Source, maxLength: Option[Int], minLength: Optio
   private lazy val dictionary: IndexedSeq[String] = loadDictionary()
   private lazy val random = new Random
 
+  def matchingWordCount: Int = dictionary.length
+
   override def genWords(count: Int): Seq[String] =
     @tailrec
     def buildWords(words: Seq[String], wordSet: Set[String]): Seq[String] =

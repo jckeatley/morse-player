@@ -43,6 +43,15 @@ object Messages:
 
   def fuzzyScore(score: Double, total: Int): String =
     MessageFormat.format(bundle.getString("fuzzy.score"), score, total)
+
+  def wordCountLimit(limit: Int): String =
+    MessageFormat.format(bundle.getString("word.count.limit"), limit)
+
+  def noMatchingWords(): String =
+    MessageFormat.format(bundle.getString("dictionary.no.match"))
+
+  def notEnoughWords(available: Int, requested: Int): String =
+    MessageFormat.format(bundle.getString("dictionary.not.enough"), available, requested)
     
   def usageText(toneFreq: Int, charRate: Int, rate: Int, useLetters: Boolean, useDigits: Boolean, usePunct: Boolean,
                 sampleRate: Double, attackTime: Double, decayTime: Double): String =

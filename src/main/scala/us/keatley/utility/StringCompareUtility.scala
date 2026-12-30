@@ -43,13 +43,14 @@ object StringCompareUtility:
       do
         val chB = b(j - 1)
         val lastAForChB = da(chB.toInt)
+        val prevLastB = lastB
         val cost = if (chA == chB) 0 else 1
 
         if (chA == chB) lastB = j
 
         val transposition =
-          if (lastAForChB > 0 && lastB > 0)
-            d(lastAForChB - 1)(lastB - 1) + (i - lastAForChB - 1) + cost + (j - lastB - 1)
+          if (lastAForChB > 0 && prevLastB > 0)
+            d(lastAForChB - 1)(prevLastB - 1) + (i - lastAForChB - 1) + 1 + (j - prevLastB - 1)
           else
             Int.MaxValue / 2  // large value so it's never chosen unless valid
 

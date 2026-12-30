@@ -29,3 +29,9 @@ class StringCompareUtilitySpec extends AnyFlatSpec:
 
   "StringCompareUtility" should "return 3" in:
       assert(StringCompareUtility.damerauLevenshtein("bacdefghijklmnopqrtsuwvxyz", "abcdefghijklmnopqrstuvwxyz") == 3)
+
+  "StringCompareUtility" should "count a missing repeated letter as distance 1" in:
+    assert(StringCompareUtility.damerauLevenshtein("aa", "a") == 1)
+    assert(StringCompareUtility.damerauLevenshtein("book", "bok") == 1)
+    assert(StringCompareUtility.damerauLevenshtein("see", "se") == 1)
+    assert(StringCompareUtility.damerauLevenshtein("letter", "leter") == 1)

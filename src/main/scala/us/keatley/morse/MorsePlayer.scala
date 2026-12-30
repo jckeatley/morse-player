@@ -31,6 +31,8 @@ import us.keatley.messages.Messages
   * @author jkeatley
   */
 object MorsePlayer:
+  private val MaxGeneratedWords = 100
+
   def main(args: Array[String]): Unit =
     val params = parseArgs(args.toList)
     val minLength = params.get("MIN").asInstanceOf[Option[Int]]
@@ -50,14 +52,47 @@ object MorsePlayer:
     val dictFile = params.get("DICTFILE").asInstanceOf[Option[String]]
     val sampleRate = params.getOrElse("SAMPLERATE", 44100.0).asInstanceOf[Double]
     val mixerName = params.get("MIXER").asInstanceOf[Option[String]]
-    val consoleReader = LineReaderBuilder.builder().build()
-    val mixerInfos = AudioSystem.getMixerInfo
-    val mixerInfo = mixerName.flatMap(nm => mixerInfos.find(p => p.getName == nm))
-      .orElse(mixerInfos.find(mi => mi.getName.contains("[default]")))
     val aTime = params.getOrElse("ATIME", 0.002).asInstanceOf[Double]
     val dTime = params.getOrElse("DTIME", 0.002).asInstanceOf[Double]
     val verboseFlag = params.contains("VERBOSE")
     val showVersion = params.contains("VERSION")
+    val wordList =
+      if (showVersion || file.nonEmpty || words.nonEmpty)
+        words
+      else
+        if (count > MaxGeneratedWords)
+          System.err.println(Messages.wordCountLimit(MaxGeneratedWords))
+          sys.exit(1)
+        val wordGenerator =
+          if (genRandom)
+            new RandomWordGenerator(maxLength.getOrElse(8), minLength.getOrElse(2), letters, digits, punctuation)
+          else
+            val source =
+              dictFile.map(Source.fromFile).getOrElse {
+                val path = "english.dict.gz"
+                val classLoader = getClass.getClassLoader
+                val is = classLoader.getResourceAsStream(path)
+                if (is == null)
+                  throw new MissingResourceException(s"Cannot load resource: $path", getClass.getName, path)
+                Source.fromInputStream(new BufferedInputStream(new GZIPInputStream(is)))
+              }
+            new DictWordGenerator(source, maxLength, minLength)
+        wordGenerator match
+          case dict: DictWordGenerator =>
+            val available = dict.matchingWordCount
+            if (available == 0)
+              System.err.println(Messages.noMatchingWords())
+              sys.exit(1)
+            else if (available < count)
+              System.err.println(Messages.notEnoughWords(available, count))
+              sys.exit(1)
+          case _ =>
+            ()
+        wordGenerator.genWords(count)
+    val consoleReader = LineReaderBuilder.builder().build()
+    val mixerInfos = AudioSystem.getMixerInfo
+    val mixerInfo = mixerName.flatMap(nm => mixerInfos.find(p => p.getName == nm))
+      .orElse(mixerInfos.find(mi => mi.getName.contains("[default]")))
     val morsePlayer = new MorsePlayer(1.0, tone, if (rate > charRate) rate else charRate, rate, sampleRate, aTime,
       dTime, mixerInfo)
 
@@ -74,26 +109,6 @@ object MorsePlayer:
           morsePlayer.playString(line.strip() + " ")
           Await.ready(morsePlayer.completed(), Duration.Inf)
       else
-        val wordList =
-          if (words.nonEmpty)
-            words
-          else
-            val wordGenerator =
-              if (genRandom)
-                new RandomWordGenerator(maxLength.getOrElse(8), minLength.getOrElse(2), letters, digits, punctuation)
-              else
-                val source =
-                  dictFile.map(Source.fromFile).getOrElse {
-                    val path = "english.dict.gz"
-                    val classLoader = getClass.getClassLoader
-                    val is = classLoader.getResourceAsStream(path)
-                    if (is == null)
-                      throw new MissingResourceException(s"Cannot load resource: $path", getClass.getName, path)
-                    Source.fromInputStream(new BufferedInputStream(new GZIPInputStream(is)))
-                  }
-                new DictWordGenerator(source, maxLength, minLength)
-            wordGenerator.genWords(count)
-
         if (quiz)
           if (verboseFlag)
             println(Messages.quizInfo(rate, charRate))
