@@ -19,7 +19,7 @@ import scala.concurrent.duration.Duration
 import scala.concurrent.{Await, Future, Promise}
 import scala.io.Source
 import java.io.BufferedInputStream
-import java.util.MissingResourceException
+import java.util.{Locale, MissingResourceException}
 import java.util.zip.GZIPInputStream
 import javax.sound.sampled.*
 
@@ -38,6 +38,7 @@ object MorsePlayer:
     val minLength = params.get("MIN").asInstanceOf[Option[Int]]
     val maxLength = params.get("MAX").asInstanceOf[Option[Int]]
     val words = params.getOrElse("WORDS", Nil).asInstanceOf[List[String]].reverse
+      .map(_.toUpperCase(Locale.ROOT))
     val file = params.get("FILE").asInstanceOf[Option[String]]
     val tone = params.getOrElse("TONE", 800.0).asInstanceOf[Double]
     val count = params.getOrElse("COUNT", if (words.nonEmpty) words.length else 10).asInstanceOf[Int]
@@ -62,6 +63,14 @@ object MorsePlayer:
       else
         if (count > MaxGeneratedWords)
           System.err.println(Messages.wordCountLimit(MaxGeneratedWords))
+          sys.exit(1)
+        if (count < 1)
+          System.err.println(Messages.wordCountMinimum())
+          sys.exit(1)
+        val minBound = minLength.getOrElse(if (genRandom) 2 else 0)
+        val maxBound = maxLength.getOrElse(if (genRandom) 8 else Int.MaxValue)
+        if (minBound > maxBound)
+          System.err.println(Messages.lengthRange())
           sys.exit(1)
         val wordGenerator =
           if (genRandom)

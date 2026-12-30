@@ -17,6 +17,7 @@ package us.keatley.morse
 import scala.annotation.tailrec
 import scala.io.Source
 import scala.util.Random
+import java.util.Locale
 
 trait WordGenerator:
   def genWords(count: Int): Seq[String]
@@ -45,7 +46,8 @@ class DictWordGenerator(source: Source, maxLength: Option[Int], minLength: Optio
    * Loads the dictionary resource.
    */
   private def loadDictionary(): IndexedSeq[String] =
-    val words = source.getLines().filter(w => minLength.forall(w.length >= _) && maxLength.forall(w.length <= _))
+    val words = source.getLines().map(_.toUpperCase(Locale.ROOT))
+      .filter(w => minLength.forall(w.length >= _) && maxLength.forall(w.length <= _))
     words.toIndexedSeq
 
   private def selectWord(): String =

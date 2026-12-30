@@ -17,6 +17,7 @@ package us.keatley.morse
 import scala.concurrent.Await
 import scala.concurrent.duration.Duration
 import java.text.DecimalFormat
+import java.util.Locale
 
 import org.jline.reader.LineReader
 import us.keatley.utility.StringCompareUtility
@@ -24,6 +25,8 @@ import us.keatley.messages.Messages
 
 abstract class Quiz(morsePlayer: MorsePlayer, consoleReader: LineReader, wordList: Seq[String]):
   def runQuiz(): Unit =
+    if (wordList.isEmpty)
+      return
     val statusColumn = wordList.map(_.length).max + 16
 
     for
@@ -33,7 +36,7 @@ abstract class Quiz(morsePlayer: MorsePlayer, consoleReader: LineReader, wordLis
       Await.ready(morsePlayer.completed(), Duration.Inf)
       val indexFmt = String.format("%3d", n + 1)
       val prompt = s"$indexFmt: "
-      val input = consoleReader.readLine(prompt).trim()
+      val input = consoleReader.readLine(prompt).trim().toUpperCase(Locale.ROOT)
       consoleReader.getTerminal.writer.write(s"\u001b[A\u001b[${statusColumn}G   \u001b[K")
       scoreWord(word, input)
       consoleReader.getTerminal.writer.println()

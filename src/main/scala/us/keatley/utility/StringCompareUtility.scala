@@ -14,6 +14,8 @@
 
 package us.keatley.utility
 
+import java.util.Locale
+
 object StringCompareUtility:
   def damerauLevenshtein(a: String, b: String): Int =
     val aLen = a.length
@@ -69,4 +71,6 @@ object StringCompareUtility:
     d(aLen)(bLen)
 
   def stringCompareFuzzy(a: String, b: String): Double =
-    (a.length - damerauLevenshtein(a, b))/a.length.toDouble
+    val left = a.toUpperCase(Locale.ROOT)
+    val right = b.toUpperCase(Locale.ROOT)
+    (left.length - damerauLevenshtein(left, right)) / left.length.toDouble

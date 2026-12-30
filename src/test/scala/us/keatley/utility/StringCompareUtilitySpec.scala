@@ -30,6 +30,10 @@ class StringCompareUtilitySpec extends AnyFlatSpec:
   "StringCompareUtility" should "return 3" in:
       assert(StringCompareUtility.damerauLevenshtein("bacdefghijklmnopqrtsuwvxyz", "abcdefghijklmnopqrstuvwxyz") == 3)
 
+  "StringCompareUtility" should "ignore case when comparing fuzzy" in:
+    assert(StringCompareUtility.stringCompareFuzzy("Hello", "hello") == 1.0)
+    assert(StringCompareUtility.stringCompareFuzzy("BOOK", "bok") == 0.75)
+
   "StringCompareUtility" should "count a missing repeated letter as distance 1" in:
     assert(StringCompareUtility.damerauLevenshtein("aa", "a") == 1)
     assert(StringCompareUtility.damerauLevenshtein("book", "bok") == 1)

@@ -47,6 +47,12 @@ object Messages:
   def wordCountLimit(limit: Int): String =
     MessageFormat.format(bundle.getString("word.count.limit"), limit)
 
+  def wordCountMinimum(): String =
+    MessageFormat.format(bundle.getString("word.count.minimum"))
+
+  def lengthRange(): String =
+    MessageFormat.format(bundle.getString("length.range"))
+
   def noMatchingWords(): String =
     MessageFormat.format(bundle.getString("dictionary.no.match"))
 
