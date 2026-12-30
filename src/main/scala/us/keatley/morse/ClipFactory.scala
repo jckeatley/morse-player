@@ -15,8 +15,10 @@
 package us.keatley.morse
 
 import java.io.{ByteArrayOutputStream, DataOutputStream}
+import java.util.Locale
 import javax.sound.sampled.{AudioFormat, AudioSystem, Clip, Mixer}
 
+import us.keatley.messages.Messages
 import us.keatley.signal.*
 
 enum Element:
@@ -140,7 +142,11 @@ class ClipFactory(amplitude: Double, frequency: Double, charRate: Double, rate: 
     sampleRate.toFloat, true)
 
   def createClip(s: String): Clip =
-    val elements: List[Element] = s.map(_.toUpper).flatMap(morseMap.get).flatten.toList
+    val upper = s.toUpperCase(Locale.ROOT)
+    val unknown = upper.distinct.filter(ch => !morseMap.contains(ch))
+    if (unknown.nonEmpty)
+      System.err.println(Messages.unknownCharacters(unknown))
+    val elements: List[Element] = upper.flatMap(morseMap.get).flatten.toList
     val morseStream: LazyList[Int] = createMorseStream(elements)
     createClipFromIntStream(morseStream)
 

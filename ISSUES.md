@@ -20,7 +20,7 @@
 
 10. [x] **Low.** `--rate foo` throws `NumberFormatException`. An unknown flag is played as a word.
 
-11. [ ] **Low.** Characters missing from the Morse map are dropped silently. `toUpper` uses the default locale, so in a Turkish locale `i` becomes `İ` and is silent.
+11. [x] **Low.** Characters missing from the Morse map are dropped silently. `toUpper` uses the default locale, so in a Turkish locale `i` becomes `İ` and is silent.
 
 12. [ ] **Low.** Dictionary and input-file `Source`s are never closed.
 

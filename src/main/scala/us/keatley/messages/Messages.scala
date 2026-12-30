@@ -62,6 +62,9 @@ object Messages:
   def unknownOption(option: String): String =
     MessageFormat.format(bundle.getString("unknown.option"), option)
 
+  def unknownCharacters(characters: String): String =
+    MessageFormat.format(bundle.getString("unknown.characters"), characters)
+
   def noMatchingWords(): String =
     MessageFormat.format(bundle.getString("dictionary.no.match"))
 
