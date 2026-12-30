@@ -14,7 +14,7 @@
 
 7. [x] **Medium.** `MorsePlayer` completes its `Promise` on the audio thread, then replaces that field. `completed()` reads the field with no synchronization. If `STOP` arrives after `clip.start()` returns and before `completed()` is read, the caller waits on the new promise. Normal words rarely hit this. An empty clip does.
 
-8. [ ] **Medium.** `--version` prints the English value with its quotation marks included, and `getImplementationVersion` is null under `sbt run`, so the line reads `morse-player v.null`. A missing package is a null dereference. The terminal and player are also constructed before the flag is handled.
+8. [x] **Medium.** `--version` prints the English value with its quotation marks included, and `getImplementationVersion` is null under `sbt run`, so the line reads `morse-player v.null`. A missing package is a null dereference. The terminal and player are also constructed before the flag is handled.
 
 9. [ ] **Low.** Ctrl-C and Ctrl-D in a quiz throw JLine's `UserInterruptException` and `EndOfFileException` with no handler.
 

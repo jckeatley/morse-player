@@ -57,8 +57,12 @@ object MorsePlayer:
     val dTime = params.getOrElse("DTIME", 0.002).asInstanceOf[Double]
     val verboseFlag = params.contains("VERBOSE")
     val showVersion = params.contains("VERSION")
+    if (showVersion)
+      println(Messages.version(appVersion))
+      return
+
     val wordList =
-      if (showVersion || file.nonEmpty || words.nonEmpty)
+      if (file.nonEmpty || words.nonEmpty)
         words
       else
         if (count > MaxGeneratedWords)
@@ -105,31 +109,26 @@ object MorsePlayer:
     val morsePlayer = new MorsePlayer(1.0, tone, if (rate > charRate) rate else charRate, rate, sampleRate, aTime,
       dTime, mixerInfo)
 
-    if (showVersion)
-      val pkg = getClass.getClassLoader.getDefinedPackage("us.keatley.morse")
-      println(Messages.version(pkg.getImplementationVersion))
+    if (file.nonEmpty)
+      val src = file.map(f => if (f == "-") Source.stdin else Source.fromFile(f)).get
+
+      for
+        line <- src.getLines()
+      do
+        Await.ready(morsePlayer.playString(line.strip() + " "), Duration.Inf)
     else
-      if (file.nonEmpty)
-        val src = file.map(f => if (f == "-") Source.stdin else Source.fromFile(f)).get
+      if (quiz)
+        if (verboseFlag)
+          println(Messages.quizInfo(rate, charRate))
 
-        for
-          line <- src.getLines()
-        do
-          Await.ready(morsePlayer.playString(line.strip() + " "), Duration.Inf)
+        val quiz =
+          if (fuzzy)
+            FuzzyQuiz(morsePlayer, consoleReader, wordList)
+          else
+            StandardQuiz(morsePlayer, consoleReader, wordList)
+        quiz.runQuiz()
       else
-        if (quiz)
-          if (verboseFlag)
-            println(Messages.quizInfo(rate, charRate))
-
-          val quiz =
-            if (fuzzy)
-              FuzzyQuiz(morsePlayer, consoleReader, wordList)
-            else
-              StandardQuiz(morsePlayer, consoleReader, wordList)
-          quiz.runQuiz()
-        else
-          Await.ready(morsePlayer.playString(wordList.mkString(" ")), Duration.Inf)
-        end if
+        Await.ready(morsePlayer.playString(wordList.mkString(" ")), Duration.Inf)
       end if
     end if
 
@@ -183,6 +182,18 @@ object MorsePlayer:
         parseArgs(rest, accum + ("WORDS" -> (word :: words)))
       case Nil => accum
     end match
+
+  private def appVersion: String =
+    val fromResource =
+      Option(getClass.getClassLoader.getResourceAsStream("us/keatley/morse/version.txt")).flatMap { in =>
+        try
+          Option(Source.fromInputStream(in, "UTF-8").mkString.trim).filter(_.nonEmpty)
+        finally
+          in.close()
+      }
+    val fromPackage =
+      Option(getClass.getPackage).flatMap(pkg => Option(pkg.getImplementationVersion)).filter(_.nonEmpty)
+    fromResource.orElse(fromPackage).getOrElse("unknown")
 
   private def usage(): Nothing =
     println(Messages.usageText(800, 18, 13, true, false, false, 44100.0, 0.002, 0.002))

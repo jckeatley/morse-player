@@ -33,5 +33,10 @@ lazy val morsePlayer = (project in file("."))
     resolvers ++= Seq(
       Resolver.DefaultMavenRepository,
       Resolver.typesafeRepo("releases")
-    )
+    ),
+    Compile / resourceGenerators += Def.task {
+      val file = (Compile / resourceManaged).value / "us" / "keatley" / "morse" / "version.txt"
+      IO.write(file, version.value)
+      Seq(file)
+    }.taskValue
   )
