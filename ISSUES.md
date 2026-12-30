@@ -18,7 +18,7 @@
 
 9. [x] **Low.** Ctrl-C and Ctrl-D in a quiz throw JLine's `UserInterruptException` and `EndOfFileException` with no handler.
 
-10. [ ] **Low.** `--rate foo` throws `NumberFormatException`. An unknown flag is played as a word.
+10. [x] **Low.** `--rate foo` throws `NumberFormatException`. An unknown flag is played as a word.
 
 11. [ ] **Low.** Characters missing from the Morse map are dropped silently. `toUpper` uses the default locale, so in a Turkish locale `i` becomes `İ` and is silent.
 

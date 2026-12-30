@@ -53,6 +53,15 @@ object Messages:
   def lengthRange(): String =
     MessageFormat.format(bundle.getString("length.range"))
 
+  def invalidNumber(option: String, value: String): String =
+    MessageFormat.format(bundle.getString("invalid.number"), option, value)
+
+  def missingValue(option: String): String =
+    MessageFormat.format(bundle.getString("missing.value"), option)
+
+  def unknownOption(option: String): String =
+    MessageFormat.format(bundle.getString("unknown.option"), option)
+
   def noMatchingWords(): String =
     MessageFormat.format(bundle.getString("dictionary.no.match"))
 

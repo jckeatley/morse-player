@@ -135,18 +135,24 @@ object MorsePlayer:
   @tailrec
   private def parseArgs(args: List[String], accum: Map[String,Any] = Map.empty): Map[String,Any] =
     args match
-      case ("-m" | "--minlength") :: min :: rest =>
-        parseArgs(rest, accum + ("MIN" -> min.toInt))
-      case ("-M" | "--maxlength") :: max :: rest =>
-        parseArgs(rest, accum + ("MAX" -> max.toInt))
-      case ("-t" | "--tone") :: tone :: rest =>
-        parseArgs(rest, accum + ("TONE" -> tone.toDouble))
-      case ("-C" | "--charrate") :: wpm :: rest =>
-        parseArgs(rest, accum + ("CHARRATE" -> wpm.toDouble))
-      case ("-r" | "--rate") :: rate :: rest =>
-        parseArgs(rest, accum + ("RATE" -> rate.toDouble))
-      case ("-c" | "--count") :: count :: rest =>
-        parseArgs(rest, accum + ("COUNT" -> count.toInt))
+      case ("-m" | "--minlength") :: rest =>
+        val (value, tail) = takeValue("--minlength", rest)
+        parseArgs(tail, accum + ("MIN" -> parseIntArg("--minlength", value)))
+      case ("-M" | "--maxlength") :: rest =>
+        val (value, tail) = takeValue("--maxlength", rest)
+        parseArgs(tail, accum + ("MAX" -> parseIntArg("--maxlength", value)))
+      case ("-t" | "--tone") :: rest =>
+        val (value, tail) = takeValue("--tone", rest)
+        parseArgs(tail, accum + ("TONE" -> parseDoubleArg("--tone", value)))
+      case ("-C" | "--charrate") :: rest =>
+        val (value, tail) = takeValue("--charrate", rest)
+        parseArgs(tail, accum + ("CHARRATE" -> parseDoubleArg("--charrate", value)))
+      case ("-r" | "--rate") :: rest =>
+        val (value, tail) = takeValue("--rate", rest)
+        parseArgs(tail, accum + ("RATE" -> parseDoubleArg("--rate", value)))
+      case ("-c" | "--count") :: rest =>
+        val (value, tail) = takeValue("--count", rest)
+        parseArgs(tail, accum + ("COUNT" -> parseIntArg("--count", value)))
       case ("-R" | "--random") :: rest =>
         parseArgs(rest, accum + ("RANDOM" -> true))
       case ("-l" | "--letters") :: rest =>
@@ -157,31 +163,59 @@ object MorsePlayer:
         parseArgs(rest, accum + ("PUNCT" -> true))
       case ("-q" | "--quiz") :: rest =>
         parseArgs(rest, accum + ("QUIZ" -> true))
-      case ("-d" | "--dictionary") :: dictFile :: rest =>
-        parseArgs(rest, accum + ("DICTFILE" -> dictFile))
-      case ("-f" | "--file") :: file :: rest =>
-        parseArgs(rest, accum + ("FILE" -> file))
-      case ("-s" | "--samplerate") :: sampleRate :: rest =>
-        parseArgs(rest, accum + ("SAMPLERATE" -> sampleRate.toDouble))
+      case ("-d" | "--dictionary") :: rest =>
+        val (value, tail) = takeValue("--dictionary", rest)
+        parseArgs(tail, accum + ("DICTFILE" -> value))
+      case ("-f" | "--file") :: rest =>
+        val (value, tail) = takeValue("--file", rest)
+        parseArgs(tail, accum + ("FILE" -> value))
+      case ("-s" | "--samplerate") :: rest =>
+        val (value, tail) = takeValue("--samplerate", rest)
+        parseArgs(tail, accum + ("SAMPLERATE" -> parseDoubleArg("--samplerate", value)))
       case "--fuzzy" :: rest =>
         parseArgs(rest, accum + ("FUZZY" -> true))
-      case "--mixer" :: mixer :: rest =>
-        parseArgs(rest, accum + ("MIXER" -> mixer))
-      case "--attacktime" :: atime :: rest =>
-        parseArgs(rest, accum + ("ATIME" -> atime.toDouble))
-      case "--decaytime" :: dtime :: rest =>
-        parseArgs(rest, accum + ("DTIME" -> dtime.toDouble))
+      case "--mixer" :: rest =>
+        val (value, tail) = takeValue("--mixer", rest)
+        parseArgs(tail, accum + ("MIXER" -> value))
+      case "--attacktime" :: rest =>
+        val (value, tail) = takeValue("--attacktime", rest)
+        parseArgs(tail, accum + ("ATIME" -> parseDoubleArg("--attacktime", value)))
+      case "--decaytime" :: rest =>
+        val (value, tail) = takeValue("--decaytime", rest)
+        parseArgs(tail, accum + ("DTIME" -> parseDoubleArg("--decaytime", value)))
       case "--verbose" :: rest =>
         parseArgs(rest, accum + ("VERBOSE" -> true))
       case "--version" :: rest =>
         parseArgs(rest, accum + ("VERSION" -> true))
       case "--help" :: rest =>
         usage()
+      case flag :: _ if flag.startsWith("-") =>
+        System.err.println(Messages.unknownOption(flag))
+        sys.exit(1)
       case word :: rest =>
         val words = accum.getOrElse("WORDS", Nil).asInstanceOf[List[String]]
         parseArgs(rest, accum + ("WORDS" -> (word :: words)))
       case Nil => accum
     end match
+
+  private def takeValue(option: String, rest: List[String]): (String, List[String]) =
+    rest match
+      case value :: tail => (value, tail)
+      case Nil =>
+        System.err.println(Messages.missingValue(option))
+        sys.exit(1)
+
+  private def parseIntArg(option: String, value: String): Int =
+    value.toIntOption.getOrElse {
+      System.err.println(Messages.invalidNumber(option, value))
+      sys.exit(1)
+    }
+
+  private def parseDoubleArg(option: String, value: String): Double =
+    value.toDoubleOption.getOrElse {
+      System.err.println(Messages.invalidNumber(option, value))
+      sys.exit(1)
+    }
 
   private def appVersion: String =
     val fromResource =
