@@ -12,7 +12,7 @@
 
 6. [x] **Medium.** The fuzzy quiz compares raw strings. The standard quiz uses `compareToIgnoreCase`. `Hello` against `hello` scores `0.8` and is marked close. Random words are generated in uppercase, so a lowercase answer fails only in fuzzy mode.
 
-7. [ ] **Medium.** `MorsePlayer` completes its `Promise` on the audio thread, then replaces that field. `completed()` reads the field with no synchronization. If `STOP` arrives after `clip.start()` returns and before `completed()` is read, the caller waits on the new promise. Normal words rarely hit this. An empty clip does.
+7. [x] **Medium.** `MorsePlayer` completes its `Promise` on the audio thread, then replaces that field. `completed()` reads the field with no synchronization. If `STOP` arrives after `clip.start()` returns and before `completed()` is read, the caller waits on the new promise. Normal words rarely hit this. An empty clip does.
 
 8. [ ] **Medium.** `--version` prints the English value with its quotation marks included, and `getImplementationVersion` is null under `sbt run`, so the line reads `morse-player v.null`. A missing package is a null dereference. The terminal and player are also constructed before the flag is handled.
 

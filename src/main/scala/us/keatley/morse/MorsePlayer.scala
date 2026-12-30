@@ -115,8 +115,7 @@ object MorsePlayer:
         for
           line <- src.getLines()
         do
-          morsePlayer.playString(line.strip() + " ")
-          Await.ready(morsePlayer.completed(), Duration.Inf)
+          Await.ready(morsePlayer.playString(line.strip() + " "), Duration.Inf)
       else
         if (quiz)
           if (verboseFlag)
@@ -129,8 +128,7 @@ object MorsePlayer:
               StandardQuiz(morsePlayer, consoleReader, wordList)
           quiz.runQuiz()
         else
-          morsePlayer.playString(wordList.mkString(" "))
-          Await.ready(morsePlayer.completed(), Duration.Inf)
+          Await.ready(morsePlayer.playString(wordList.mkString(" ")), Duration.Inf)
         end if
       end if
     end if
@@ -202,23 +200,28 @@ object MorsePlayer:
   * @param mixer The mixer to play the audio through
   */
 class MorsePlayer(amplitude: Double, frequency: Double, charRate: Double, rate: Double, sampleRate: Double,
-                  attackTime: Double, decayTime: Double, mixer: Option[Mixer.Info] = None) extends LineListener:
-  private var promise: Promise[MorsePlayer] = Promise[MorsePlayer]()
+                  attackTime: Double, decayTime: Double, mixer: Option[Mixer.Info] = None):
   private val clipFactory = new ClipFactory(amplitude, frequency, charRate, rate, attackTime, decayTime, sampleRate, mixer)
 
-  def playString(s: String): Unit =
+  /**
+   * Plays the string and returns the future for this playback. The future is created before the clip
+   * starts, so a STOP delivered during start still completes the future the caller receives.
+   */
+  def playString(s: String): Future[MorsePlayer] =
+    val done = Promise[MorsePlayer]()
     val clip = clipFactory.createClip(s)
-    clip.addLineListener(this)
-    clip.setFramePosition(0)
-    clip.start()
-
-  override def update(event: LineEvent): Unit =
-    if (event.getType == LineEvent.Type.STOP)
-      val line = event.getLine
-      line.removeLineListener(this)
-      if (line.isOpen)
-        line.close()
-      promise.success(this)
-      promise = Promise[MorsePlayer]()
-
-  def completed(): Future[MorsePlayer] = promise.future
+    if (clip.getFrameLength <= 0)
+      if (clip.isOpen) clip.close()
+      done.success(this)
+    else
+      val listener = new LineListener:
+        def update(event: LineEvent): Unit =
+          if (event.getType == LineEvent.Type.STOP && done.trySuccess(MorsePlayer.this))
+            val line = event.getLine
+            line.removeLineListener(this)
+            if (line.isOpen)
+              line.close()
+      clip.addLineListener(listener)
+      clip.setFramePosition(0)
+      clip.start()
+    done.future

@@ -32,8 +32,7 @@ abstract class Quiz(morsePlayer: MorsePlayer, consoleReader: LineReader, wordLis
     for
       (word, n) <- wordList.zipWithIndex
     do
-      morsePlayer.playString(word)
-      Await.ready(morsePlayer.completed(), Duration.Inf)
+      Await.ready(morsePlayer.playString(word), Duration.Inf)
       val indexFmt = String.format("%3d", n + 1)
       val prompt = s"$indexFmt: "
       val input = consoleReader.readLine(prompt).trim().toUpperCase(Locale.ROOT)
