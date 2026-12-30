@@ -23,7 +23,7 @@ import java.util.MissingResourceException
 import java.util.zip.GZIPInputStream
 import javax.sound.sampled.*
 
-import jline.console.ConsoleReader
+import org.jline.reader.LineReaderBuilder
 
 import us.keatley.messages.Messages
 
@@ -50,7 +50,7 @@ object MorsePlayer:
     val dictFile = params.get("DICTFILE").asInstanceOf[Option[String]]
     val sampleRate = params.getOrElse("SAMPLERATE", 44100.0).asInstanceOf[Double]
     val mixerName = params.get("MIXER").asInstanceOf[Option[String]]
-    val consoleReader = new ConsoleReader()
+    val consoleReader = LineReaderBuilder.builder().build()
     val mixerInfos = AudioSystem.getMixerInfo
     val mixerInfo = mixerName.flatMap(nm => mixerInfos.find(p => p.getName == nm))
       .orElse(mixerInfos.find(mi => mi.getName.contains("[default]")))

@@ -18,11 +18,11 @@ import scala.concurrent.Await
 import scala.concurrent.duration.Duration
 import java.text.DecimalFormat
 
-import jline.console.ConsoleReader
+import org.jline.reader.LineReader
 import us.keatley.utility.StringCompareUtility
 import us.keatley.messages.Messages
 
-abstract class Quiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, wordList: Seq[String]):
+abstract class Quiz(morsePlayer: MorsePlayer, consoleReader: LineReader, wordList: Seq[String]):
   def runQuiz(): Unit =
     val statusColumn = wordList.map(_.length).max + 16
 
@@ -34,10 +34,10 @@ abstract class Quiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, word
       val indexFmt = String.format("%3d", n + 1)
       val prompt = s"$indexFmt: "
       val input = consoleReader.readLine(prompt).trim()
-      consoleReader.getOutput.write(s"\u001b[A\u001b[${statusColumn}G   \u001b[K")
+      consoleReader.getTerminal.writer.write(s"\u001b[A\u001b[${statusColumn}G   \u001b[K")
       scoreWord(word, input)
-      consoleReader.println()
-      consoleReader.flush()
+      consoleReader.getTerminal.writer.println()
+      consoleReader.getTerminal.flush()
     end for
 
     printScore()
@@ -46,33 +46,33 @@ abstract class Quiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, word
 
   def printScore(): Unit
 
-class StandardQuiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, wordList: Seq[String])
+class StandardQuiz(morsePlayer: MorsePlayer, consoleReader: LineReader, wordList: Seq[String])
   extends Quiz(morsePlayer, consoleReader, wordList):
   private var score: Int = 0
 
   override def scoreWord(word: String, guessedWord: String): Unit =
     if (guessedWord.compareToIgnoreCase(word) == 0)
-      consoleReader.getOutput.write(s"${Console.GREEN}${Messages.correct()}${Console.RESET}")
+      consoleReader.getTerminal.writer.write(s"${Console.GREEN}${Messages.correct()}${Console.RESET}")
       score += 1
     else
-      consoleReader.getOutput.write(s"${Console.RED}${Messages.wrong(word)}${Console.RESET}")
+      consoleReader.getTerminal.writer.write(s"${Console.RED}${Messages.wrong(word)}${Console.RESET}")
 
   override def printScore(): Unit =
     println(Messages.score(score, wordList.length))
 
-class FuzzyQuiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, wordList: Seq[String])
-  extends Quiz(morsePlayer: MorsePlayer, consoleReader: ConsoleReader, wordList: Seq[String]):
+class FuzzyQuiz(morsePlayer: MorsePlayer, consoleReader: LineReader, wordList: Seq[String])
+  extends Quiz(morsePlayer, consoleReader, wordList):
   private val decFmt = new DecimalFormat("0.000")
   private var fuzzyScore: Double = 0.0
 
   override def scoreWord(word: String, guessedWord: String): Unit =
     val diff = StringCompareUtility.stringCompareFuzzy(word, guessedWord)
     if (diff == 1.0)
-      consoleReader.getOutput.write(s"${Console.GREEN}${Messages.correct()}${Console.RESET}")
+      consoleReader.getTerminal.writer.write(s"${Console.GREEN}${Messages.correct()}${Console.RESET}")
     else if (diff >= 0.75 && diff < 1.0)
-      consoleReader.getOutput.write(s"${Console.YELLOW}${Messages.fuzzyClose(diff)}${Console.RESET} -- $word")
+      consoleReader.getTerminal.writer.write(s"${Console.YELLOW}${Messages.fuzzyClose(diff)}${Console.RESET} -- $word")
     else
-      consoleReader.getOutput.write(s"${Console.RED}${Messages.fuzzyWrong(diff)}${Console.RESET} -- $word")
+      consoleReader.getTerminal.writer.write(s"${Console.RED}${Messages.fuzzyWrong(diff)}${Console.RESET} -- $word")
     fuzzyScore += diff
 
   override def printScore(): Unit =

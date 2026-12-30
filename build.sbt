@@ -27,7 +27,7 @@ lazy val morsePlayer = (project in file("."))
     version := "1.0.7",
     scalaVersion := "3.9.0",
     libraryDependencies ++= Seq(
-      "jline" % "jline" % "2.14.6",
+      "org.jline" % "jline" % "4.7.1",
       "org.scalatest" %% "scalatest" % "3.2.20" % "test"
     ),
     resolvers ++= Seq(
