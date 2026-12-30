@@ -19,7 +19,7 @@ import scala.concurrent.duration.Duration
 import java.text.DecimalFormat
 import java.util.Locale
 
-import org.jline.reader.LineReader
+import org.jline.reader.{EndOfFileException, LineReader, UserInterruptException}
 import us.keatley.utility.StringCompareUtility
 import us.keatley.messages.Messages
 
@@ -35,7 +35,16 @@ abstract class Quiz(morsePlayer: MorsePlayer, consoleReader: LineReader, wordLis
       Await.ready(morsePlayer.playString(word), Duration.Inf)
       val indexFmt = String.format("%3d", n + 1)
       val prompt = s"$indexFmt: "
-      val input = consoleReader.readLine(prompt).trim().toUpperCase(Locale.ROOT)
+      val input =
+        try
+          consoleReader.readLine(prompt).trim().toUpperCase(Locale.ROOT)
+        catch
+          case _: UserInterruptException =>
+            println()
+            sys.exit(130)
+          case _: EndOfFileException =>
+            println()
+            sys.exit(0)
       consoleReader.getTerminal.writer.write(s"\u001b[A\u001b[${statusColumn}G   \u001b[K")
       scoreWord(word, input)
       consoleReader.getTerminal.writer.println()

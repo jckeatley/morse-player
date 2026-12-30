@@ -16,7 +16,7 @@
 
 8. [x] **Medium.** `--version` prints the English value with its quotation marks included, and `getImplementationVersion` is null under `sbt run`, so the line reads `morse-player v.null`. A missing package is a null dereference. The terminal and player are also constructed before the flag is handled.
 
-9. [ ] **Low.** Ctrl-C and Ctrl-D in a quiz throw JLine's `UserInterruptException` and `EndOfFileException` with no handler.
+9. [x] **Low.** Ctrl-C and Ctrl-D in a quiz throw JLine's `UserInterruptException` and `EndOfFileException` with no handler.
 
 10. [ ] **Low.** `--rate foo` throws `NumberFormatException`. An unknown flag is played as a word.
 
