@@ -76,22 +76,21 @@ object MorsePlayer:
         if (minBound > maxBound)
           System.err.println(Messages.lengthRange())
           sys.exit(1)
-        val wordGenerator =
-          if (genRandom)
-            new RandomWordGenerator(maxLength.getOrElse(8), minLength.getOrElse(2), letters, digits, punctuation)
-          else
-            val source =
-              dictFile.map(Source.fromFile).getOrElse {
-                val path = "english.dict.gz"
-                val classLoader = getClass.getClassLoader
-                val is = classLoader.getResourceAsStream(path)
-                if (is == null)
-                  throw new MissingResourceException(s"Cannot load resource: $path", getClass.getName, path)
-                Source.fromInputStream(new BufferedInputStream(new GZIPInputStream(is)))
-              }
-            new DictWordGenerator(source, maxLength, minLength)
-        wordGenerator match
-          case dict: DictWordGenerator =>
+        if (genRandom)
+          new RandomWordGenerator(maxLength.getOrElse(8), minLength.getOrElse(2), letters, digits, punctuation)
+            .genWords(count)
+        else
+          val source =
+            dictFile.map(Source.fromFile).getOrElse {
+              val path = "english.dict.gz"
+              val classLoader = getClass.getClassLoader
+              val is = classLoader.getResourceAsStream(path)
+              if (is == null)
+                throw new MissingResourceException(s"Cannot load resource: $path", getClass.getName, path)
+              Source.fromInputStream(new BufferedInputStream(new GZIPInputStream(is)))
+            }
+          try
+            val dict = new DictWordGenerator(source, maxLength, minLength)
             val available = dict.matchingWordCount
             if (available == 0)
               System.err.println(Messages.noMatchingWords())
@@ -99,9 +98,9 @@ object MorsePlayer:
             else if (available < count)
               System.err.println(Messages.notEnoughWords(available, count))
               sys.exit(1)
-          case _ =>
-            ()
-        wordGenerator.genWords(count)
+            dict.genWords(count)
+          finally
+            source.close()
     val consoleReader = LineReaderBuilder.builder().build()
     val mixerInfos = AudioSystem.getMixerInfo
     val mixerInfo = mixerName.flatMap(nm => mixerInfos.find(p => p.getName == nm))
@@ -110,12 +109,17 @@ object MorsePlayer:
       dTime, mixerInfo)
 
     if (file.nonEmpty)
-      val src = file.map(f => if (f == "-") Source.stdin else Source.fromFile(f)).get
-
-      for
-        line <- src.getLines()
-      do
-        Await.ready(morsePlayer.playString(line.strip() + " "), Duration.Inf)
+      val path = file.get
+      val (src, closeAfter) =
+        if (path == "-") (Source.stdin, false)
+        else (Source.fromFile(path), true)
+      try
+        for
+          line <- src.getLines()
+        do
+          Await.ready(morsePlayer.playString(line.strip() + " "), Duration.Inf)
+      finally
+        if (closeAfter) src.close()
     else
       if (quiz)
         if (verboseFlag)

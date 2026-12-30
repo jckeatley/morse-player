@@ -22,7 +22,7 @@
 
 11. [x] **Low.** Characters missing from the Morse map are dropped silently. `toUpper` uses the default locale, so in a Turkish locale `i` becomes `İ` and is silent.
 
-12. [ ] **Low.** Dictionary and input-file `Source`s are never closed.
+12. [x] **Low.** Dictionary and input-file `Source`s are never closed.
 
 13. [x] **Low.** The German help text says `Eingabefdatei` instead of `Eingabedatei`.
 
