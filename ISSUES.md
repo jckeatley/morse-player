@@ -26,4 +26,4 @@
 
 13. [x] **Low.** The German help text says `Eingabefdatei` instead of `Eingabedatei`.
 
-14. [ ] **Nit.** `FuzzyQuiz` allocates `decFmt` and never uses it. `--help` exits with status `1`.
+14. [x] **Nit.** `FuzzyQuiz` allocates `decFmt` and never uses it. `--help` exits with status `1`.

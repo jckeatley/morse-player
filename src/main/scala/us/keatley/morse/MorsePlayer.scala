@@ -235,7 +235,7 @@ object MorsePlayer:
 
   private def usage(): Nothing =
     println(Messages.usageText(800, 18, 13, true, false, false, 44100.0, 0.002, 0.002))
-    sys.exit(1)
+    sys.exit(0)
 
 /**
   * Creates a MorsePlayer.

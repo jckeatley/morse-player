@@ -16,7 +16,6 @@ package us.keatley.morse
 
 import scala.concurrent.Await
 import scala.concurrent.duration.Duration
-import java.text.DecimalFormat
 import java.util.Locale
 
 import org.jline.reader.{EndOfFileException, LineReader, UserInterruptException}
@@ -73,7 +72,6 @@ class StandardQuiz(morsePlayer: MorsePlayer, consoleReader: LineReader, wordList
 
 class FuzzyQuiz(morsePlayer: MorsePlayer, consoleReader: LineReader, wordList: Seq[String])
   extends Quiz(morsePlayer, consoleReader, wordList):
-  private val decFmt = new DecimalFormat("0.000")
   private var fuzzyScore: Double = 0.0
 
   override def scoreWord(word: String, guessedWord: String): Unit =
